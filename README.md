@@ -33,7 +33,7 @@ undo what the AI built (see [How it works](#how-it-works) for what is not part o
 2. Put these jars into the instance's `mods` folder (Prism: *Edit* → *Mods* → *View Folder*, or `.minecraft/mods`):
    - `fabric-api-…+26.4.jar`
    - the Axiom jar for 26.4 (version 6.2.1 or newer, below 6.3)
-   - `axiom-mcp-<version>.jar` (this mod)
+   - `axiom-mcp-<version>.jar` (this mod, from the [releases page](https://github.com/DUzzL/axiom-mcp/releases))
 3. Start the game. The log shows `MCP server listening on http://127.0.0.1:25597/mcp`.
 4. **First start of Axiom:** Axiom shows a "Welcome to Axiom" screen once. It pauses the game, so edits cannot finish
    while it is open. Close it once; `server_info` names it if it is still open.
