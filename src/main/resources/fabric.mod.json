@@ -7,7 +7,13 @@
 	"authors": [
 		"DUzzL"
 	],
+	"contact": {
+		"homepage": "https://github.com/DUzzL/axiom-mcp",
+		"sources": "https://github.com/DUzzL/axiom-mcp",
+		"issues": "https://github.com/DUzzL/axiom-mcp/issues"
+	},
 	"license": "GPL-3.0-or-later",
+	"icon": "assets/axiommcp/icon.png",
 	"environment": "client",
 	"entrypoints": {
 		"client": [

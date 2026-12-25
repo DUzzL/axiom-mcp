@@ -1,3 +1,5 @@
+<img src="src/main/resources/assets/axiommcp/icon.png" alt="Axiom MCP icon" width="128">
+
 # Axiom MCP
 
 Axiom MCP is a client-side Fabric mod for Minecraft 26.4 that turns the [Axiom](https://axiom.moulberry.com) building

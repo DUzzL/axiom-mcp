@@ -176,13 +176,13 @@ public class ExistingBuildsGameTest implements FabricClientGameTest {
 	}
 
 	private void fillPalette(ClientGameTestContext context, McpTestClient mcp, int x, int y, int z) {
-		// A stepped stone mound with an oak log pile beside it, smoothed with grow: new blocks must all be dirt.
+		// A stepped stone mound with an oak log pile beside it, smoothed with grow: new blocks must all be the fill block (one that no random tick changes).
 		mcp.ok("fill", "{\"target\":{\"box\":" + box(x, y, z, x + 8, y + 1, z + 8) + "},\"palette\":\"stone\",\"update_blocks\":false}");
 		mcp.ok("fill", "{\"target\":{\"box\":" + box(x + 2, y + 2, z + 2, x + 6, y + 3, z + 6) + "},\"palette\":\"stone\",\"update_blocks\":false}");
 		mcp.ok("fill", "{\"target\":{\"box\":" + box(x + 9, y, z + 3, x + 9, y + 2, z + 5) + "},\"palette\":\"oak_log\",\"update_blocks\":false}");
 		Map<BlockPos, BlockState> before = serverStates(x - 3, y, z - 3, x + 11, y + 6, z + 11);
 		JsonObject smooth = mcp.ok("smooth", "{\"target\":{\"box\":" + box(x - 2, y, z - 2, x + 10, y + 5, z + 10) + "},\"strength\":2,"
-				+ "\"mode\":\"grow\",\"fill_palette\":\"dirt\",\"update_blocks\":false}");
+				+ "\"mode\":\"grow\",\"fill_palette\":\"packed_mud\",\"update_blocks\":false}");
 		check(smooth.has("changed_blocks") && smooth.get("changed_blocks").getAsInt() > 0, "smooth grew nothing: " + smooth);
 		Map<BlockPos, BlockState> after = serverStates(x - 3, y, z - 3, x + 11, y + 6, z + 11);
 		int filled = 0;
@@ -190,11 +190,11 @@ public class ExistingBuildsGameTest implements FabricClientGameTest {
 			BlockState old = before.get(entry.getKey());
 			if (old.isAir() && !entry.getValue().isAir()) {
 				filled++;
-				check(name(entry.getValue()).equals("dirt"), "filled position got " + entry.getValue() + " at " + entry.getKey());
+				check(name(entry.getValue()).equals("packed_mud"), "filled position got " + entry.getValue() + " at " + entry.getKey());
 			}
 		}
 		check(filled > 0, "no position was filled: " + smooth);
-		LOGGER.info("fill_palette: {} filled positions, all dirt", filled);
+		LOGGER.info("fill_palette: {} filled positions, all packed mud", filled);
 	}
 
 	private void unknownBlocks(ClientGameTestContext context, McpTestClient mcp, int x, int y, int z) {
