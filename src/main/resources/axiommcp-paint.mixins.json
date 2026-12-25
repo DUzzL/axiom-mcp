@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "io.github.duzzl.axiommcp.integration.paintmixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"AutoshadeOperationAccessor",
+		"SmoothSnowAccessor",
+		"SmoothSnowMixin",
+		"SetBiomeOperationAccessor",
+		"SetBiomeOperationMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

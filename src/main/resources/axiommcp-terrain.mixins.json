@@ -1,0 +1,43 @@
+{
+	"required": false,
+	"minVersion": "0.8",
+	"package": "io.github.duzzl.axiommcp.integration.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"MaskManagerAccessor",
+		"SelectionAccessor",
+		"SmoothToolAccessor",
+		"SmoothToolMixin",
+		"FluidBallMixin",
+		"RegionHelperMixin",
+		"ChunkRenderOverriderMixin",
+		"SelectionMixin",
+		"BrushWidgetMixin",
+		"AsyncToolPathProviderAccessor",
+		"AsyncToolPatherCombinedAccessor",
+		"AsyncToolPatherUniqueAccessor",
+		"AsyncToolPatherMinSdfAccessor",
+		"DistortToolAccessor",
+		"ShatterToolAccessor",
+		"BlendToolAccessor",
+		"RoughenToolAccessor",
+		"RoughenToolMixin",
+		"RockToolAccessor",
+		"RockToolMixin",
+		"SculptDrawToolAccessor",
+		"SculptDrawToolMixin",
+		"ElevationToolAccessor",
+		"ElevationToolMixin",
+		"SlopeToolAccessor",
+		"SlopeToolMixin",
+		"PathToolAccessor",
+		"PathToolMixin",
+		"HDVoxelMapMixin",
+		"ModellingToolAccessor",
+		"ModifyToolAccessor",
+		"ModifyToolMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

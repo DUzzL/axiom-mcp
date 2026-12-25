@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "axiommcp",
+	"version": "${version}",
+	"name": "Axiom MCP",
+	"description": "Exposes the Axiom building mod as a local MCP server so AI models can build in singleplayer worlds.",
+	"authors": [
+		"DUzzL"
+	],
+	"license": "GPL-3.0-or-later",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.duzzl.axiommcp.AxiomMcpClient"
+		]
+	},
+	"mixins": [
+		"axiommcp-terrain.mixins.json",
+		"axiommcp-vision.mixins.json",
+		"axiommcp-paint.mixins.json",
+		"axiommcp-clipboard.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=${loader_version}",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=25",
+		"fabric-api": "*",
+		"duzzl-mcp-core": ">=${mcp_core_version} <2",
+		"axiom": ">=${axiom_version} <6.3"
+	}
+}

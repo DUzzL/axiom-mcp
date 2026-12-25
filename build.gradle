@@ -1,0 +1,150 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Modrinth'
+				url = 'https://api.modrinth.com/maven'
+			}
+		}
+		filter {
+			includeGroup 'maven.modrinth'
+		}
+	}
+	// MCP Core, published to the local Maven repository from its own repository.
+	exclusiveContent {
+		forRepository {
+			mavenLocal()
+		}
+		filter {
+			includeGroup 'io.github.duzzl.mcpcore'
+		}
+	}
+}
+
+fabricApi {
+	// Client game tests (src/gametest): a real client in a singleplayer world that drives Axiom MCP.
+	// Run with ./gradlew runClientGameTest (opens a game window; game dir build/run/clientGameTest).
+	configureTests {
+		createSourceSet = true
+		modId = "axiommcp-gametest"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+// Axiom's official client API ships as a jar inside the Axiom jar (jar-in-jar).
+// Extract it so we can compile against it. At runtime Fabric Loader provides it from Axiom itself.
+configurations {
+	axiomJar
+}
+
+dependencies {
+	// Minecraft 26.x is unobfuscated: plain configurations, no remapping.
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Shared MCP server, tools, jobs and config; shipped inside the mod jar.
+	implementation include("io.github.duzzl.mcpcore:mcp-core:${project.mcp_core_version}")
+
+	// Required at runtime and linked against through integration/ only.
+	// Axiom is "All Rights Reserved": never `include` it, never copy its code.
+	// Compile only: Axiom shades libraries (e.g. slf4j), so on the dev classpath Fabric Loader would classify its jar
+	// as a game library and fail mod resolution. Dev runs load it as a real mod via -Dfabric.addMods (see loom below).
+	compileOnly "maven.modrinth:axiom:${project.axiom_version_id}"
+	gametestCompileOnly "maven.modrinth:axiom:${project.axiom_version_id}"
+	testImplementation "maven.modrinth:axiom:${project.axiom_version_id}"
+	axiomJar "maven.modrinth:axiom:${project.axiom_version_id}"
+
+	compileOnly files(layout.buildDirectory.file('axiom-api/axiomclientapi-unobf.jar'))
+	testImplementation files(layout.buildDirectory.file('axiom-api/axiomclientapi-unobf.jar'))
+	gametestCompileOnly files(layout.buildDirectory.file('axiom-api/axiomclientapi-unobf.jar'))
+
+	testImplementation platform("org.junit:junit-bom:${project.junit_version}")
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+def gameTestPort = providers.environmentVariable('AXIOMMCP_PORT').orElse('25611')
+tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+	environment 'AXIOMMCP_TESTDATA', file('run/testdata').absolutePath
+	// Dedicated port so a running game (default 25597) does not collide with the test client.
+	environment 'AXIOMMCP_PORT', gameTestPort.get()
+}
+
+loom {
+	runs {
+		configureEach {
+			vmArg "-Dfabric.addMods=${configurations.axiomJar.singleFile.absolutePath}"
+		}
+	}
+}
+
+def extractAxiomApi = tasks.register('extractAxiomApi', Copy) {
+	from({ zipTree(configurations.axiomJar.singleFile) }) {
+		include 'META-INF/jars/axiomclientapi-unobf.jar'
+		eachFile { it.path = it.name }
+		includeEmptyDirs = false
+	}
+	into layout.buildDirectory.dir('axiom-api')
+}
+
+tasks.named('compileJava') { dependsOn extractAxiomApi }
+tasks.matching { it.name == 'compileTestJava' || it.name == 'compileGametestJava' }.configureEach { dependsOn extractAxiomApi }
+
+processResources {
+	def props = [
+		version          : project.version,
+		minecraft_version: project.minecraft_version,
+		loader_version   : project.loader_version,
+		axiom_version    : project.axiom_version,
+		mcp_core_version : project.mcp_core_version,
+	]
+	inputs.properties props
+
+	filesMatching('fabric.mod.json') {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+test {
+	useJUnitPlatform()
+	def localProps = System.getProperties().findAll { it.key.toString().startsWith('axiommcp.') }
+	inputs.property 'axiommcpProps', localProps.toString()
+	// KnowledgeTest validates the worked examples in docs/examples.md against the tool schemas.
+	inputs.file('docs/examples.md')
+	systemProperties localProps
+}
+
+jar {
+	def projectName = project.name
+	inputs.property 'projectName', projectName
+
+	from('LICENSE') {
+		rename { "${it}_${projectName}" }
+	}
+}
+

@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "io.github.duzzl.axiommcp.integration.clipboardmixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"PlacementInvoker",
+		"SelectionCopyMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

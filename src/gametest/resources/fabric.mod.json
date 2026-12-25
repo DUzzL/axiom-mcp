@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "axiommcp-gametest",
+  "version": "1.0.0",
+  "name": "Axiom MCP game tests",
+  "license": "GPL-3.0-or-later",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "io.github.duzzl.axiommcp.gametest.SpikeGameTest",
+      "io.github.duzzl.axiommcp.gametest.BasicToolsGameTest",
+      "io.github.duzzl.axiommcp.gametest.GeometryGameTest",
+      "io.github.duzzl.axiommcp.gametest.TerrainGameTest",
+      "io.github.duzzl.axiommcp.gametest.SelectionClipboardGameTest",
+      "io.github.duzzl.axiommcp.gametest.VisionEntitiesGameTest",
+      "io.github.duzzl.axiommcp.gametest.PaintLuaGameTest",
+      "io.github.duzzl.axiommcp.gametest.KnowledgeGameTest",
+      "io.github.duzzl.axiommcp.gametest.ExistingBuildsGameTest"
+    ]
+  },
+  "depends": {
+    "axiommcp": "*",
+    "axiom": "*"
+  }
+}
