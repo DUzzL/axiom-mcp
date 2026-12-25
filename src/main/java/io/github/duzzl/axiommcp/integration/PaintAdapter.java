@@ -1,5 +1,6 @@
 package io.github.duzzl.axiommcp.integration;
 
+import com.moulberry.axiom.operations.smooth.SmoothSnow;
 import com.google.gson.JsonObject;
 import com.moulberry.axiom.block_maps.BlockColourMap;
 import com.moulberry.axiom.clipboard.SelectionBuffer;
@@ -384,7 +385,8 @@ public final class PaintAdapter {
 			SelectionBuffer.AABB aabb = new SelectionBuffer.AABB(new BlockPos(box.minX(), box.minY(), box.minZ()),
 					new BlockPos(box.maxX(), box.maxY(), box.maxZ()));
 			try {
-				return PaintCapture.captureRegion(() -> SmoothSnowAccessor.axiommcp$smoothSnow(aabb));
+				return PaintCapture.captureRegion(SmoothSnow.class, "doSmoothSnow",
+						() -> SmoothSnowAccessor.axiommcp$smoothSnow(aabb));
 			} finally {
 				aabb.close();
 			}

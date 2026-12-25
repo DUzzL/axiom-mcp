@@ -27,7 +27,8 @@ import java.util.Set;
  *   <li>active entities: command block and spawner minecarts; entities that explode or destroy blocks by themselves
  *   (primed TNT, fireballs, wither skulls, lightning, withers, ender dragons, TNT minecarts with a burning fuse,
  *   ignited creepers); falling blocks that would land as an active block or carry block entity data; and any entity
- *   that has such a passenger. End crystals and idle TNT minecarts stay: they need someone to set them off.</li>
+ *   that has such a passenger. Items (e.g. spawn eggs in a dispenser) lose stored data of such an entity or of an
+ *   active block. End crystals and idle TNT minecarts stay: they need someone to set them off.</li>
  * </ul>
  */
 public final class ActiveContent {
@@ -44,6 +45,9 @@ public final class ActiveContent {
 	/** Keys under which a falling block carries its state and its block entity data (current and older names). */
 	private static final List<String> FALLING_STATE_KEYS = List.of("BlockState");
 	private static final List<String> FALLING_DATA_KEYS = List.of("TileEntityData", "block_entity_data");
+	/** Item data that the entity or block made with the item gets (component names, and the names of older versions). */
+	private static final List<String> ITEM_ENTITY_KEYS = List.of("minecraft:entity_data", "entity_data", "EntityTag");
+	private static final List<String> ITEM_BLOCK_ENTITY_KEYS = List.of("minecraft:block_entity_data", "block_entity_data", "BlockEntityTag");
 	/** NBT readers stop at depth 512; deeper data is treated as unsafe rather than walked. */
 	private static final int MAX_DEPTH = 512;
 
@@ -123,9 +127,10 @@ public final class ActiveContent {
 	/**
 	 * Removes click events from a tag tree in place: {@code click_event}/{@code clickEvent} keys of compounds, and the
 	 * same keys inside strings that hold JSON text components. A string that mentions a click key but is not readable JSON
-	 * is emptied (fail closed).
+	 * is emptied (fail closed). Also removes entity and block entity data of items (spawn eggs, block items) that would
+	 * create active content when a player or a dispenser uses the item; the item stays.
 	 *
-	 * @return the number of click events removed (strings count once each)
+	 * @return the number of click events and active item data removed (strings count once each)
 	 */
 	public static int stripClickEvents(Tag tag) {
 		return strip(tag, 0);
@@ -142,6 +147,7 @@ public final class ActiveContent {
 					removed++;
 				}
 			}
+			removed += stripItemData(compound);
 			for (String key : new ArrayList<>(compound.keySet())) {
 				Tag child = compound.get(key);
 				if (child instanceof StringTag string) {
@@ -171,12 +177,29 @@ public final class ActiveContent {
 		return removed;
 	}
 
+	private static int stripItemData(CompoundTag compound) {
+		int removed = 0;
+		for (String key : ITEM_ENTITY_KEYS) {
+			if (compound.get(key) instanceof CompoundTag entity && isActiveEntity(entity)) {
+				compound.remove(key);
+				removed++;
+			}
+		}
+		for (String key : ITEM_BLOCK_ENTITY_KEYS) {
+			if (compound.get(key) instanceof CompoundTag data && isActiveBlockEntity(null, data)) {
+				compound.remove(key);
+				removed++;
+			}
+		}
+		return removed;
+	}
+
 	/**
-	 * A string without its click events, or null when it has none. Only strings that mention a click key are parsed;
-	 * JSON text keeps everything else.
+	 * A string without its click events, or null when it has none. Only strings that mention a click key, or have a
+	 * Unicode escape that could spell one, are parsed; JSON text keeps everything else.
 	 */
 	static String cleanString(String value) {
-		if (value == null || CLICK_KEYS.stream().noneMatch(value::contains)) {
+		if (value == null || (CLICK_KEYS.stream().noneMatch(value::contains) && !value.contains("\\u"))) {
 			return null;
 		}
 		String trimmed = value.trim();
@@ -198,7 +221,8 @@ public final class ActiveContent {
 
 	private static int stripJson(JsonElement json, int depth) {
 		if (depth > MAX_DEPTH) {
-			return 0;
+			// cleanString empties the text: what is this deep was not checked.
+			throw new IllegalArgumentException("text component nested too deeply");
 		}
 		int removed = 0;
 		if (json instanceof JsonObject object) {

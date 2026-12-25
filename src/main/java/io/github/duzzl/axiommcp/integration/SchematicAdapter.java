@@ -75,8 +75,9 @@ public final class SchematicAdapter {
 		if (!Files.isDirectory(root)) {
 			return files;
 		}
+		Path realRoot = root.toRealPath();
 		try (Stream<Path> walk = Files.walk(root, 6)) {
-			walk.filter(Files::isRegularFile).filter(path -> !Files.isSymbolicLink(path)).filter(path -> importableName(root, path))
+			walk.filter(Files::isRegularFile).filter(path -> readable(realRoot, path)).filter(path -> !Files.isSymbolicLink(path)).filter(path -> importableName(root, path))
 					.filter(path -> IMPORT_EXTENSIONS.stream().anyMatch(ext -> path.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(ext)))
 					.sorted((a, b) -> Long.compare(b.toFile().lastModified(), a.toFile().lastModified())).limit(limit)
 					.forEach(path -> {
@@ -87,6 +88,15 @@ public final class SchematicAdapter {
 					});
 		}
 		return files;
+	}
+
+	/** Whether import_schematic would open the file: not one that a Windows junction leads to outside the folder. */
+	private static boolean readable(Path realRoot, Path path) {
+		try {
+			return SafePaths.isInside(realRoot, path);
+		} catch (IOException e) {
+			return false;
+		}
 	}
 
 	/**
@@ -171,6 +181,7 @@ public final class SchematicAdapter {
 			json.add("active_content", neutralised);
 		}
 		json.addProperty("file", resolved.relative());
+		io.github.duzzl.axiommcp.mcp.Conventions.markUntrusted(json);
 		json.addProperty("note", "The schematic is in the clipboard. Schematics contain their air, so paste with paste_air:false to keep the "
 				+ "surroundings, or true to carve the exact shape.");
 		return json;

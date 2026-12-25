@@ -14,17 +14,22 @@ public final class PaintCapture {
 	private PaintCapture() {
 	}
 
-	/** Runs {@code operation} and returns the block region it tried to push (null when it pushed nothing). */
-	static ChunkedBlockRegion captureRegion(Runnable operation) {
-		return capture(operation) instanceof ChunkedBlockRegion region ? region : null;
+	/**
+	 * Runs {@code operation} and returns the block region it tried to push (null when it pushed nothing).
+	 * {@code pushingMethod} of {@code target} is the Axiom method whose push our mixin redirects.
+	 */
+	static ChunkedBlockRegion captureRegion(Class<?> target, String pushingMethod, Runnable operation) {
+		return capture(target, pushingMethod, operation) instanceof ChunkedBlockRegion region ? region : null;
 	}
 
-	/** Runs {@code operation} and returns the history entry it tried to push (null when it pushed nothing). */
-	static HistoryEntry<?> captureEntry(Runnable operation) {
-		return capture(operation) instanceof HistoryEntry<?> entry ? entry : null;
+	/** Like {@link #captureRegion}, for an operation that pushes a history entry. */
+	static HistoryEntry<?> captureEntry(Class<?> target, String pushingMethod, Runnable operation) {
+		return capture(target, pushingMethod, operation) instanceof HistoryEntry<?> entry ? entry : null;
 	}
 
-	private static Object capture(Runnable operation) {
+	private static Object capture(Class<?> target, String pushingMethod, Runnable operation) {
+		// Without the hook the operation would push the edit itself, past our limits, description and result.
+		HookCheck.require(target, pushingMethod);
 		if (active) {
 			throw new IllegalStateException("capture already running");
 		}
@@ -33,6 +38,8 @@ public final class PaintCapture {
 		try {
 			operation.run();
 			return captured;
+		} catch (AssertionError | IncompatibleClassChangeError e) {
+			throw HookCheck.unsupported(e);
 		} finally {
 			active = false;
 			captured = null;

@@ -296,13 +296,23 @@ public final class SafePaths {
 		}
 	}
 
+	/** Whether an existing file or folder really lies below {@code realRoot}, links and Windows junctions resolved. */
+	public static boolean isInside(Path realRoot, Path existing) throws IOException {
+		return existing.toRealPath().startsWith(realRoot);
+	}
+
 	private static void checkInside(Path realRoot, Path path, String relative) {
 		Path normalized = path.toAbsolutePath().normalize();
 		if (!normalized.startsWith(realRoot)) {
 			throw new InvalidSpecException("'" + relative + "' resolves outside the allowed folder.");
 		}
 		try {
-			if (Files.exists(path) && !path.toRealPath().startsWith(realRoot)) {
+			// For a new file its folder decides: Windows junctions are not reported as symbolic links.
+			Path existing = path;
+			while (!Files.exists(existing)) {
+				existing = existing.getParent();
+			}
+			if (!isInside(realRoot, existing)) {
 				throw new InvalidSpecException("'" + relative + "' resolves outside the allowed folder.");
 			}
 		} catch (IOException e) {

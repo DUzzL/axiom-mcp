@@ -339,10 +339,12 @@ final class SandboxStrings {
 			if (to < from) {
 				return LuaValue.EMPTYSTRING;
 			}
-			long count = to - from + 1;
-			if (count > maxStringBytes + 1L) {
-				throw new LuaError("table.concat: " + count + " elements are too many (at most " + (maxStringBytes + 1L) + ")");
+			// The difference of two longs can overflow; it is negative then, as to >= from.
+			long last = to - from;
+			if (last < 0 || last > maxStringBytes) {
+				throw new LuaError("table.concat: too many elements (at most " + (maxStringBytes + 1L) + ")");
 			}
+			long count = last + 1;
 			meter.charge(count);
 			LuaString[] parts = new LuaString[(int) count];
 			long length = 0;

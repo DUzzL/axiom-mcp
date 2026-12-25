@@ -43,12 +43,12 @@ public final class PatternGuard {
 		if (quantifiers == 0) {
 			work = starts * Math.max(1, pattern.length);
 		} else {
-			// Backtracking over k repetition items tries about C(n + k, k) splits per start position, so the total
-			// is roughly n^(k+1) / (k+1)! unanchored and n^k / k! anchored (measured: ~0.3 s at 1e8 with LuaJ).
-			int exponent = anchored ? quantifiers : quantifiers + 1;
-			work = Math.pow(n, exponent) / factorial(exponent);
+			// Backtracking over k repetition items tries at most C(r + k, k) splits of the r remaining bytes per start
+			// position; the start position of an unanchored search counts like one more item (measured: ~0.3 s at 1e8
+			// with LuaJ).
+			work = splits(remaining, anchored ? quantifiers : quantifiers + 1);
 		}
-		if (work > MAX_WORK) {
+		if (!(work <= MAX_WORK)) {
 			return function + ": pattern with " + quantifiers + " repetition item(s) on a " + remaining
 					+ "-byte string could take too long (pattern matching cannot be interrupted). Use a shorter string, "
 					+ (honoursAnchor ? "anchor the pattern with ^, " : "") + "or use fewer of * + - ?";
@@ -56,10 +56,12 @@ public final class PatternGuard {
 		return null;
 	}
 
-	private static double factorial(int k) {
+	/** The binomial coefficient C(remaining + k, k); grows with both arguments, so more items never look cheaper. */
+	private static double splits(int remaining, int k) {
 		double result = 1;
-		for (int i = 2; i <= k; i++) {
-			result *= i;
+		for (int i = 1; i <= k && result <= MAX_WORK; i++) {
+			// Every factor is at least 1, so the loop may stop as soon as the limit is passed.
+			result *= ((double) remaining + i) / i;
 		}
 		return result;
 	}

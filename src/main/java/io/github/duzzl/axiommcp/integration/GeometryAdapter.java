@@ -1100,7 +1100,7 @@ public final class GeometryAdapter {
 				HDVoxelMap.HDVoxelBaseBlocks family = HDVoxelMap.getAssociatedBlocks(entry.block().getBlock());
 				if (family == null) {
 					throw new InvalidSpecException("fancy mode requires blocks with matching stair and slab variants "
-							+ "(for example stone_bricks, oak_planks, cobblestone); '" + entry.block().getBlock().getName().getString()
+							+ "(for example stone_bricks, oak_planks, cobblestone); '" + Blocks.id(entry.block())
 							+ "' has no stair/slab family in Axiom's HDVoxelMap.");
 				}
 				hdEntries.add(new Palette.Entry<>(family, entry.weight()));

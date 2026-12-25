@@ -17,8 +17,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(value = SetBiomeOperation.class, remap = false)
 public abstract class SetBiomeOperationMixin {
 	@Redirect(method = {"setBiomeAABB", "setBiomeSet"}, at = @At(value = "INVOKE",
-			target = "Lcom/moulberry/axiom/world_modification/Dispatcher;push(Lcom/moulberry/axiom/world_modification/HistoryEntry;)V"),
-			require = 2)
+			target = "Lcom/moulberry/axiom/world_modification/Dispatcher;push(Lcom/moulberry/axiom/world_modification/HistoryEntry;)V"))
 	private static void axiommcp$capturePush(HistoryEntry<?> entry) {
 		if (!PaintCapture.offer(entry)) {
 			pushThrough(entry);

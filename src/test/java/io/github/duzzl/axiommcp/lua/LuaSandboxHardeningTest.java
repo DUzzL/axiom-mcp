@@ -1,6 +1,7 @@
 package io.github.duzzl.axiommcp.lua;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LuaBoolean;
 import org.luaj.vm2.LuaFunction;
@@ -503,5 +504,21 @@ class LuaSandboxHardeningTest {
 			return "x" .. "y" .. t
 			""");
 		assertEquals("xy-t", nested.value().tojstring(), nested::toString);
+	}
+
+	@Test
+	void patternGuardIsNotFooledByManyOptionalItems() {
+		String bomb = "^" + "a*".repeat(18);
+		assertNotNull(PatternGuard.check("find", 36, bytes(bomb + "c" + "?".repeat(175)), 0));
+		assertNotNull(PatternGuard.check("find", 36, bytes(bomb + "z?".repeat(100) + "c"), 0));
+		assertNotNull(PatternGuard.check("find", 36, bytes(bomb + "z?".repeat(200) + "c"), 0));
+		assertNotNull(PatternGuard.check("find", 36, bytes(bomb + "c"), 0));
+	}
+
+	@Test
+	@Timeout(value = 20, unit = TimeUnit.SECONDS)
+	void tableConcatRefusesRangesWiderThanALong() {
+		assertError(run("return table.concat({}, '', -4611686018427387904, 4611686019501129728)"), "too many elements");
+		assertError(run("return table.concat({}, '', -2^63, 2^63)"), "too many elements");
 	}
 }

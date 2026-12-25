@@ -1,5 +1,6 @@
 package io.github.duzzl.axiommcp.integration;
 
+import com.moulberry.axiom.operations.SetBiomeOperation;
 import com.google.gson.JsonObject;
 import com.moulberry.axiom.clipboard.SelectionBuffer;
 import com.moulberry.axiom.collections.PositionSet;
@@ -171,7 +172,8 @@ public final class BiomeAdapter {
 			SelectionBuffer.AABB box = new SelectionBuffer.AABB(new BlockPos(tile.minX(), tile.minY(), tile.minZ()),
 					new BlockPos(tile.maxX(), tile.maxY(), tile.maxZ()));
 			try {
-				return part(PaintCapture.captureEntry(() -> SetBiomeOperationAccessor.axiommcp$setBiomeAABB(box, prepared.biome(), fullHeight)));
+				return part(PaintCapture.captureEntry(SetBiomeOperation.class, "setBiomeAABB",
+						() -> SetBiomeOperationAccessor.axiommcp$setBiomeAABB(box, prepared.biome(), fullHeight)));
 			} finally {
 				box.close();
 			}
@@ -208,7 +210,8 @@ public final class BiomeAdapter {
 			}
 			SelectionBuffer.Set set = new SelectionBuffer.Set(new ChunkedBooleanRegion(positions));
 			try {
-				return part(PaintCapture.captureEntry(() -> SetBiomeOperationAccessor.axiommcp$setBiomeSet(set, prepared.biome(), fullHeight)));
+				return part(PaintCapture.captureEntry(SetBiomeOperation.class, "setBiomeSet",
+						() -> SetBiomeOperationAccessor.axiommcp$setBiomeSet(set, prepared.biome(), fullHeight)));
 			} finally {
 				set.close();
 			}

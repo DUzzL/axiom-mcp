@@ -185,4 +185,18 @@ class SafePathsTest {
 		assertEquals("unnamed", SafePaths.slug("///"));
 		assertTrue(SafePaths.slug("x".repeat(300)).length() <= 80);
 	}
+
+	@Test
+	void insideMeansTheRealLocation(@TempDir Path root, @TempDir Path outside) throws IOException {
+		Path real = root.toRealPath();
+		Path file = Files.writeString(root.resolve("a.bp"), "a");
+		Files.writeString(outside.resolve("b.bp"), "b");
+		assertTrue(SafePaths.isInside(real, file));
+		try {
+			Files.createSymbolicLink(root.resolve("linked"), outside);
+		} catch (UnsupportedOperationException | IOException e) {
+			return; // no symbolic links on this file system
+		}
+		assertFalse(SafePaths.isInside(real, root.resolve("linked/b.bp")));
+	}
 }

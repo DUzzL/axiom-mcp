@@ -318,6 +318,7 @@ public final class LuaAdapter {
 		lua.addProperty("sections_read", snapshot.sections.size());
 		if (!result.output().isEmpty()) {
 			lua.addProperty("output", result.output());
+			io.github.duzzl.axiommcp.mcp.Conventions.markUntrusted(json);
 		}
 		json.add("lua", lua);
 		return json;

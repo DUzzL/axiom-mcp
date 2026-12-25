@@ -308,8 +308,9 @@ public final class SelectionAdapter {
 		if (buffer == null || buffer.isEmpty()) {
 			throw new InvalidSpecException("There is no selection. Use select first.");
 		}
-		long volume = ((long) buffer.max().getX() - buffer.min().getX() + 1 + 2L * growth) * ((long) buffer.max().getY() - buffer.min().getY() + 1 + 2L * growth)
-				* ((long) buffer.max().getZ() - buffer.min().getZ() + 1 + 2L * growth);
+		// The product of three world-sized sides does not fit into a long.
+		long volume = Box.saturatedProduct(Box.saturatedProduct((long) buffer.max().getX() - buffer.min().getX() + 1 + 2L * growth,
+				(long) buffer.max().getY() - buffer.min().getY() + 1 + 2L * growth), (long) buffer.max().getZ() - buffer.min().getZ() + 1 + 2L * growth);
 		if (volume > maxVolume) {
 			throw new InvalidSpecException("The selection's bounding box has " + volume + " positions" + (growth > 0 ? " after growing" : "")
 					+ "; reshaping runs on the game thread, so at most " + maxVolume + " are allowed (limits.maxReadVolume). "

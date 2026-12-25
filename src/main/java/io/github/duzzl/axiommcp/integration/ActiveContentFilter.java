@@ -56,7 +56,7 @@ public final class ActiveContentFilter {
 			json.addProperty("click_events_removed", clickEventsRemoved);
 			json.addProperty("entities_removed", entitiesRemoved);
 			json.addProperty("note", "Active content was neutralised: command blocks, structure blocks, jigsaws, test blocks and spawners keep "
-					+ "their block but lose their data, click events and active entities (command block/spawner minecarts, primed TNT and the like) were removed. Pass "
+					+ "their block but lose their data, click events, active data stored in items and active entities (command block/spawner minecarts, primed TNT and the like) were removed. Pass "
 					+ ALLOW_ARG + ":true only if the user wants them kept.");
 			return json;
 		}

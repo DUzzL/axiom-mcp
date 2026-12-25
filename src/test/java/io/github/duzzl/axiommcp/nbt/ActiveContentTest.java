@@ -155,4 +155,50 @@ class ActiveContentTest {
 		assertTrue(ActiveContent.isActiveEntity(pig));
 		assertFalse(ActiveContent.isActiveEntity(entity("minecraft:end_crystal")));
 	}
+
+	@Test
+	void escapedClickKeysAreFoundToo() {
+		assertEquals("{\"text\":\"x\"}",
+				ActiveContent.cleanString("{\"text\":\"x\",\"\\u0063lick_event\":{\"action\":\"run_command\",\"command\":\"/x\"}}"));
+		assertEquals(null, ActiveContent.cleanString("{\"text\":\"\\u00e4\"}"), "an escape alone changes nothing");
+		assertEquals(null, ActiveContent.cleanString("C:\\users"), "plain text stays");
+	}
+
+	@Test
+	void textNestedTooDeeplyIsEmptied() {
+		String open = "{\"text\":\"\",\"extra\":[";
+		String inner = "{\"text\":\"x\",\"clickEvent\":{\"action\":\"run_command\",\"value\":\"/x\"}}";
+		assertEquals("", ActiveContent.cleanString(open.repeat(600) + inner + "]}".repeat(600)));
+	}
+
+	@Test
+	void activeDataOfStoredItemsIsRemoved() {
+		CompoundTag cart = entity("minecraft:command_block_minecart");
+		cart.putString("Command", "/x");
+		CompoundTag eggComponents = new CompoundTag();
+		eggComponents.put("minecraft:entity_data", cart);
+		eggComponents.putInt("minecraft:max_stack_size", 1);
+		CompoundTag egg = entity("minecraft:pig_spawn_egg");
+		egg.put("components", eggComponents);
+		CompoundTag blockComponents = new CompoundTag();
+		blockComponents.put("minecraft:block_entity_data", entity("minecraft:command_block"));
+		CompoundTag block = entity("minecraft:stone");
+		block.put("components", blockComponents);
+		CompoundTag harmlessComponents = new CompoundTag();
+		harmlessComponents.put("minecraft:entity_data", entity("minecraft:armor_stand"));
+		CompoundTag harmless = entity("minecraft:armor_stand");
+		harmless.put("components", harmlessComponents);
+		ListTag items = new ListTag();
+		items.add(egg);
+		items.add(block);
+		items.add(harmless);
+		CompoundTag dispenser = entity("minecraft:dispenser");
+		dispenser.put("Items", items);
+
+		assertEquals(2, ActiveContent.stripClickEvents(dispenser));
+		String text = dispenser.toString();
+		assertFalse(text.contains("command_block"), text);
+		assertTrue(text.contains("pig_spawn_egg") && text.contains("max_stack_size"), "the items stay: " + text);
+		assertTrue(harmlessComponents.contains("minecraft:entity_data"), text);
+	}
 }

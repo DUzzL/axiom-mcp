@@ -48,8 +48,8 @@ public final class AxiomMcpClient implements ClientModInitializer {
 			service.start();
 			LOGGER.info("MCP server listening on {}", service.endpointUrl());
 		} catch (IOException e) {
-			LOGGER.error("MCP server disabled: could not listen on 127.0.0.1:{} ({}). Is the port in use? "
-					+ "Change server.port in config/{} and restart.", port, e.getMessage(), ConfigManager.FILE_NAME);
+			LOGGER.error("MCP server disabled: could not listen on 127.0.0.1:{} ({}). If another program or a second "
+					+ "game uses the port, change server.port in config/{} and restart.", port, e.getMessage(), ConfigManager.FILE_NAME);
 			shutdown();
 		} catch (RuntimeException | LinkageError e) {
 			LOGGER.error("MCP server disabled: failed to start", e);

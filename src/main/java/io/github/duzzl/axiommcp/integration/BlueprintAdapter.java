@@ -53,6 +53,7 @@ public final class BlueprintAdapter {
 	/** Author written when none is given: marks blueprints saved by the AI. */
 	private static final String DEFAULT_AUTHOR = "Axiom MCP";
 	/** Files larger than this are not decoded just to report their size in list_blueprints. */
+	private static final int MAX_SIZE_PROBE_BLOCKS = 10_000_000;
 	private static final long MAX_SIZE_PROBE_BYTES = 8L << 20;
 	/** Blueprint files larger than this are not decoded (schematics have the same cap). */
 	static final long MAX_FILE_BYTES = 64L << 20;
@@ -99,6 +100,7 @@ public final class BlueprintAdapter {
 			walk.filter(path -> Files.isRegularFile(path) && !Files.isSymbolicLink(path) && path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".bp"))
 					.sorted().forEach(files::add);
 		}
+		Path realRoot = root.toRealPath();
 		String needle = query == null || query.isBlank() ? null : query.toLowerCase(Locale.ROOT);
 		List<Entry> entries = new ArrayList<>();
 		long matched = 0;
@@ -108,7 +110,7 @@ public final class BlueprintAdapter {
 			BlueprintHeader header;
 			try {
 				// Files that load_blueprint would refuse are not opened at all.
-				if (Files.size(path) > MAX_FILE_BYTES) {
+				if (Files.size(path) > MAX_FILE_BYTES || !SafePaths.isInside(realRoot, path)) {
 					continue;
 				}
 			} catch (IOException e) {
@@ -137,7 +139,7 @@ public final class BlueprintAdapter {
 			json.addProperty("blocks", header.blockCount());
 			json.addProperty("contains_air", header.containsAir());
 			json.addProperty("bytes", Files.size(path));
-			int[] size = sizeOf(path);
+			int[] size = header.blockCount() >= 0 && header.blockCount() <= MAX_SIZE_PROBE_BLOCKS ? sizeOf(path) : null;
 			if (size != null) {
 				json.add("size", Box.point(size[0], size[1], size[2]));
 			}
@@ -308,6 +310,9 @@ public final class BlueprintAdapter {
 			BlueprintHeader header;
 			try (InputStream in = Files.newInputStream(resolved.path())) {
 				header = BlueprintIo.readHeader(in);
+			}
+			if (header.blockCount() < 0) {
+				throw new InvalidSpecException("The blueprint '" + resolved.relative() + "' is damaged (negative block count).");
 			}
 			if (header.blockCount() > maxBlocks) {
 				throw new InvalidSpecException("The blueprint '" + resolved.relative() + "' has " + header.blockCount()

@@ -950,6 +950,7 @@ public final class AxiomBridge {
 	/** Lists history rows (newest first) from {@code offset} rows below the newest, at most {@code limit}. */
 	public static HistoryState history(int offset, int limit) throws Exception {
 		return ClientThread.call(() -> {
+			requireWorldNow();
 			int count = Dispatcher.getHistoryDataCount();
 			int position = Dispatcher.getHistoryPosition(false);
 			List<HistoryItem> items = new ArrayList<>();

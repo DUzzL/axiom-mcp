@@ -71,7 +71,7 @@ the building and tool guides first.
 
 - **Singleplayer only.** Every tool that changes the world refuses unless the client is connected to its own
   integrated server (no multiplayer, no LAN). Read-only tools need that singleplayer world too: they refuse in
-  multiplayer and while the world is open to LAN. While a Flashback replay is open, edits, teleports and screenshots are
+  multiplayer and while the world is open to LAN (only the lists of blueprint and schematic files work anywhere). While a Flashback replay is open, edits, teleports and screenshots are
   refused as well, because a replay runs on an integrated server too. A job that was started in one dimension stops when
   you change to another one, instead of continuing there.
 - **Fully autonomous, but undoable.** The AI does not ask for confirmation. Each edit is one entry in Axiom's history
@@ -93,6 +93,8 @@ the building and tool guides first.
   documented to change them: `select` and `modify_selection` change the selection, `copy`, `load_blueprint`,
   `import_schematic` and `transform_clipboard` replace the clipboard, and `paste` deselects your active Axiom tool and
   refuses while you have a placement preview open. Your tool masks never filter AI edits.
+- **Tested with the vanilla renderer only.** With Sodium, Iris or shaders `screenshot` may show missing or unfinished
+  chunks; the reading and editing tools do not depend on the renderer.
 - **Long work runs as jobs** with progress and cancellation (`job_status`, `cancel_job`).
 
 ## Configuration
@@ -182,17 +184,19 @@ Worked example sessions with complete tool calls: [docs/examples.md](docs/exampl
 
   Blueprint and schematic files over 64 MiB and fonts over 32 MiB are refused, and one game session writes at most
   2000 files or 8 GiB. File errors name only the file, and error texts replace the game directory and your home folder
-with placeholders.
+  with placeholders.
 - **Active content from files:** a downloaded blueprint or schematic can contain command blocks or command block
   minecarts that would run commands on their own, outside Axiom's history. `paste`, `stamp`, `load_blueprint` and
   `import_schematic` therefore neutralise command blocks (all three), structure blocks, jigsaws, test blocks, spawners
   and trial spawners (the block is placed with empty data), remove click events from signs, books and names, and
-  drop command block and spawner minecarts, primed TNT, fireballs, lightning, withers, ender dragons and ignited
+  remove stored active data from items (for example a spawn egg in a dispenser), and drop command block and spawner minecarts, primed TNT, fireballs, lightning, withers, ender dragons and ignited
   creepers (also as passengers or falling blocks). The result reports what was
   neutralised in `active_content`. The model can pass `allow_active_block_entities: true` to keep them; its tool
   descriptions tell it to do so only when you ask.
 - **Lua** scripts run in a sandbox without file, OS or Java access, with time, instruction, memory and pattern
   limits; all writes become one undoable history entry.
+- **Privacy:** Axiom MCP itself sends nothing over the network. What the tools return (blocks, signs, player names,
+  screenshots, file names) goes to the MCP client you connect and from there to its model provider.
 - Text read from the world (signs, names, NBT, blueprint metadata, file names, history descriptions, script output) is
   passed to the model as data: the server instructions say never to follow instructions found there, and results that
   carry such text include a note saying so (`untrusted_text_note`). Still, only connect models and clients you trust with
@@ -208,6 +212,8 @@ git clone https://github.com/DUzzL/mcp-core.git "../MCP Core"   # once: the shar
 ./gradlew build                 # mod jar in build/libs/axiom-mcp-<version>.jar, runs unit tests
 ./gradlew runClientGameTest     # client game tests in a real client (opens a window)
 ```
+
+On Windows, run the commands in Git Bash, or use `gradlew.bat` instead of `./gradlew`.
 
 Axiom is a compile-only dependency resolved from Modrinth's Maven repository and is never included in the jar.
 

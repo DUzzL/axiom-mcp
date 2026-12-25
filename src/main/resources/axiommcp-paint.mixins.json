@@ -1,7 +1,8 @@
 {
-	"required": true,
+	"required": false,
 	"minVersion": "0.8",
 	"package": "io.github.duzzl.axiommcp.integration.paintmixin",
+	"plugin": "io.github.duzzl.axiommcp.integration.HookCheck",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"AutoshadeOperationAccessor",
@@ -11,6 +12,6 @@
 		"SetBiomeOperationMixin"
 	],
 	"injectors": {
-		"defaultRequire": 1
+		"defaultRequire": 0
 	}
 }
